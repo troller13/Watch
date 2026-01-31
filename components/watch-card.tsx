@@ -1,137 +1,160 @@
 "use client";
-import Link from "next/link";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
+import { motion, useMotionValue, useTransform } from "framer-motion";
 import { Droplets, Dumbbell, Award } from "lucide-react";
 
-// Tipuri iconițe
 type FeatureIconType = "waterproof" | "sport" | "awards";
 
-// Tipul unui ceas
-export type Watch = {
+type Watch = {
   slug: string;
   name: string;
   price: string;
-  type: "premium" | "sport" | "classic";
+  type: "premium" | "classic" | "sport";
   color: string;
   image: string;
-  features: {
-    icon: FeatureIconType;
-    label: string;
-  }[];
+  features: { icon: FeatureIconType; label: string }[];
 };
 
-// Componente pentru iconițe
 function FeatureIcon({ type }: { type: FeatureIconType }) {
   switch (type) {
     case "waterproof":
-      return <Droplets className="w-5 h-5" />;
+      return <Droplets className="w-4 h-4" />;
     case "sport":
-      return <Dumbbell className="w-5 h-5" />;
+      return <Dumbbell className="w-4 h-4" />;
     case "awards":
-      return <Award className="w-5 h-5" />;
+      return <Award className="w-4 h-4" />;
   }
 }
 
-// Background și glow per tip de ceas
-const backgroundByType = {
-  premium: "bg-gradient-to-br from-[#1a1a1a] via-[#0f0f0f] to-black",
-  sport: "bg-gradient-to-br from-[#0f1a1f] via-[#0a0f14] to-black",
-  classic: "bg-gradient-to-br from-[#1a1612] via-[#0f0c0a] to-black",
-};
-
-const glowByType = {
-  premium: "group-hover:shadow-[0_0_80px_10px_rgba(201,169,98,0.25)]",
-  sport: "group-hover:shadow-[0_0_80px_10px_rgba(80,160,200,0.25)]",
-  classic: "group-hover:shadow-[0_0_80px_10px_rgba(180,140,90,0.25)]",
-};
-
 export function WatchCard({ watch }: { watch: Watch }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  // ✅ subtle 3D tilt
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
 
-  // Fade-in la scroll
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { threshold: 0.2 },
-    );
+  // max tilt ~ 6deg (subtil)
+  const rotateY = useTransform(mx, [-0.5, 0.5], [-6, 6]);
+  const rotateX = useTransform(my, [-0.5, 0.5], [6, -6]);
 
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
+  function handleMove(e: React.MouseEvent<HTMLAnchorElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width; // 0..1
+    const py = (e.clientY - rect.top) / rect.height; // 0..1
+    mx.set(px - 0.5);
+    my.set(py - 0.5);
+  }
+
+  function handleLeave() {
+    mx.set(0);
+    my.set(0);
+  }
 
   return (
-    <div
-      ref={ref}
-      className={`
-        group relative rounded-3xl overflow-hidden
-        ${backgroundByType[watch.type]}
-        ${glowByType[watch.type]}
-        transition-all duration-700
-        ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}
-      `}
+    <motion.div
+      style={{ perspective: 1000 }}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.7, ease: "easeOut" }}
     >
-      {/* IMAGINE FULL-BLEED + VIEW DETAILS */}
-      <Link
-        href={`/library/${watch.slug}`}
-        className="relative block h-[360px]"
+      <motion.div
+        style={{
+          rotateX,
+          rotateY,
+          transformStyle: "preserve-3d",
+        }}
+        whileHover={{ scale: 1.02 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+        className="relative"
       >
-        <Image
-          src={watch.image}
-          alt={watch.name}
-          fill
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
+        {/* ✅ Glow background (appears on hover) */}
+        <div
+          className="pointer-events-none absolute -inset-1 rounded-3xl opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+          style={{
+            background: `radial-gradient(500px circle at 50% 40%, ${watch.color}33, transparent 65%)`,
+          }}
         />
 
-        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition" />
-
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span
-            className="
-              text-white text-sm tracking-widest
-              border border-white/40 px-6 py-2
-              opacity-0 translate-y-4
-              group-hover:opacity-100 group-hover:translate-y-0
-              transition-all duration-500
-            "
-          >
-            VIEW DETAILS
-          </span>
-        </div>
-      </Link>
-
-      {/* CONTENT CEAS */}
-      <div className="p-6 flex flex-col gap-6">
-        <div className="flex justify-between items-start">
-          <div>
-            <h3 className="text-white text-xl font-serif">{watch.name}</h3>
-            <p className="text-white/50 text-sm">{watch.price}</p>
-          </div>
-
+        <motion.div
+          className="relative rounded-3xl border border-white/10 bg-[#0b0b0b]/70 overflow-hidden shadow-2xl"
+          style={{ transform: "translateZ(0px)" }}
+        >
           <Link
             href={`/library/${watch.slug}`}
-            style={{ backgroundColor: watch.color }}
-            className="px-4 py-1.5 text-xs rounded-full text-white hover:opacity-90 transition"
+            onMouseMove={handleMove}
+            onMouseLeave={handleLeave}
+            className="group block"
           >
-            Cumpără
-          </Link>
-        </div>
+            {/* IMAGE */}
+            <div className="relative h-64 w-full overflow-hidden">
+              <Image
+                src={watch.image}
+                alt={watch.name}
+                fill
+                className="object-cover transition-transform duration-700 group-hover:scale-110"
+              />
 
-        {/* FEATURE ICONS */}
-        <div className="flex justify-center gap-10 pt-4 border-t border-white/10">
-          {watch.features.map((f, i) => (
-            <div
-              key={i}
-              className="flex flex-col items-center gap-1 text-white/60"
-            >
-              <FeatureIcon type={f.icon} />
-              <span className="text-xs">{f.label}</span>
+              {/* soft dark overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+
+              {/* ✅ Shine sweep */}
+              <div className="pointer-events-none absolute inset-0">
+                <div className="absolute -left-[60%] top-0 h-full w-[55%] rotate-12 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 blur-sm transition-opacity duration-300 group-hover:opacity-100 group-hover:animate-shine" />
+              </div>
+
+              {/* ✅ Tiny top highlight line */}
+              <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-white/10" />
             </div>
-          ))}
-        </div>
-      </div>
-    </div>
+
+            {/* CONTENT */}
+            <div className="p-6">
+              <p className="text-[10px] tracking-[0.35em] uppercase text-white/40 mb-3">
+                {watch.type} collection
+              </p>
+
+              <h3 className="text-white font-serif text-xl mb-2">
+                {watch.name}
+              </h3>
+
+              <div className="flex items-center justify-between mb-5">
+                <span className="text-white/70 text-sm">{watch.price}</span>
+                <span
+                  className="text-[11px] tracking-widest px-3 py-1 rounded-full border border-white/10 text-white/60"
+                  style={{
+                    boxShadow: `0 0 0 1px ${watch.color}22 inset`,
+                  }}
+                >
+                  VIEW
+                </span>
+              </div>
+
+              <div className="flex gap-4 flex-wrap">
+                {watch.features.slice(0, 3).map((f, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-2 text-white/55 text-xs"
+                  >
+                    <span
+                      className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-white/10"
+                      style={{ boxShadow: `0 0 0 1px ${watch.color}22 inset` }}
+                    >
+                      <FeatureIcon type={f.icon} />
+                    </span>
+                    {f.label}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ✅ Bottom glow accent */}
+            <div
+              className="pointer-events-none absolute -bottom-16 left-1/2 h-40 w-40 -translate-x-1/2 rounded-full blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              style={{ backgroundColor: `${watch.color}22` }}
+            />
+          </Link>
+        </motion.div>
+      </motion.div>
+    </motion.div>
   );
 }

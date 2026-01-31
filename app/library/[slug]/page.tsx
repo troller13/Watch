@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Droplets, Dumbbell, Award } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 /* ================= TYPES ================= */
 
@@ -139,7 +140,7 @@ const watches: Watch[] = [
       { icon: "waterproof", label: "Rezistent la apă" },
     ],
   },
-  //Cadouri
+  // Cadouri
   {
     slug: "cutie-personalizata-2-litere",
     name: "Cutie personalizată 2 litere",
@@ -211,7 +212,6 @@ function FeatureIcon({ type }: { type: FeatureIconType }) {
 
 /* ================= PAGE ================= */
 
-const getWatchBySlug = (slug: string) => watches.find((w) => w.slug === slug);
 export default function WatchPage() {
   const { slug } = useParams<{ slug: string }>();
   const watch = watches.find((w) => w.slug === slug);
@@ -219,10 +219,16 @@ export default function WatchPage() {
   const images = watch?.images || [];
   const [index, setIndex] = useState(0);
   const [lightbox, setLightbox] = useState(false);
+  const [buyOpen, setBuyOpen] = useState(false);
 
   /* ESC CLOSE */
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setLightbox(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightbox(false);
+        setBuyOpen(false);
+      }
+    };
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, []);
@@ -247,10 +253,18 @@ export default function WatchPage() {
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
         {/* ================= LEFT: GALLERY ================= */}
-        <div className="space-y-6">
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.9, ease: "easeOut" }}
+          className="space-y-6"
+        >
           {/* MAIN IMAGE */}
-          <div
+          <motion.div
             onClick={() => setLightbox(true)}
+            whileHover={{ scale: 1.01 }}
+            transition={{ duration: 0.35 }}
             className="relative h-[520px] rounded-3xl overflow-hidden cursor-zoom-in group"
           >
             <Image
@@ -264,57 +278,106 @@ export default function WatchPage() {
             <span className="absolute inset-0 flex items-center justify-center text-sm tracking-widest opacity-0 group-hover:opacity-100 transition">
               Vezi
             </span>
-          </div>
+          </motion.div>
 
           {/* THUMBNAILS */}
           <div className="flex gap-4">
             {images.map((img, i) => (
-              <button
+              <motion.button
                 key={i}
                 onClick={() => setIndex(i)}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.2 }}
                 className={`relative w-24 h-24 rounded-xl overflow-hidden border ${
                   index === i ? "border-[#c9a962]" : "border-white/20"
                 }`}
               >
                 <Image src={img} alt="" fill className="object-cover" />
-              </button>
+              </motion.button>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* ================= RIGHT: DETAILS ================= */}
-        <div>
-          <p className="text-[#c9a962] text-xs tracking-[0.35em] uppercase mb-4">
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.9, ease: "easeOut", delay: 0.05 }}
+        >
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="text-[#c9a962] text-xs tracking-[0.35em] uppercase mb-4"
+          >
             {watch.type} collection
-          </p>
+          </motion.p>
 
-          <h1 className="text-4xl md:text-5xl font-serif mb-6">{watch.name}</h1>
+          <motion.h1
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.8, ease: "easeOut", delay: 0.05 }}
+            className="text-4xl md:text-5xl font-serif mb-6"
+          >
+            {watch.name}
+          </motion.h1>
 
-          <p className="text-white/50 leading-relaxed mb-10">
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.85, ease: "easeOut", delay: 0.1 }}
+            className="text-white/50 leading-relaxed mb-10"
+          >
             O piesă de orologerie creată pentru cei care apreciază detaliile
             fine, rafinamentul și excelența mecanică. Design atemporal,
             materiale premium și prezență impunătoare.
-          </p>
+          </motion.p>
 
           <div className="flex gap-8 mb-12">
             {watch.features.map((f, i) => (
-              <div key={i} className="flex items-center gap-3 text-white/70">
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{
+                  duration: 0.6,
+                  ease: "easeOut",
+                  delay: 0.15 + i * 0.08,
+                }}
+                className="flex items-center gap-3 text-white/70"
+              >
                 <FeatureIcon type={f.icon} />
                 <span className="text-sm">{f.label}</span>
-              </div>
+              </motion.div>
             ))}
           </div>
 
-          <div className="flex items-center gap-8">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.75, ease: "easeOut", delay: 0.2 }}
+            className="flex items-center gap-8"
+          >
             <span className="text-2xl font-serif">{watch.price}</span>
 
-            <button
+            <motion.button
+              onClick={() => setBuyOpen(true)}
               style={{ backgroundColor: watch.color }}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.2 }}
               className="px-10 py-3 rounded-full text-black font-medium hover:opacity-90 transition"
             >
               Cumpără acum
-            </button>
-          </div>
+            </motion.button>
+          </motion.div>
 
           <Link
             href="/library"
@@ -322,48 +385,158 @@ export default function WatchPage() {
           >
             ← Înapoi la colecție
           </Link>
-        </div>
+        </motion.div>
       </div>
 
       {/* ================= CINEMATIC LIGHTBOX SLIDER ================= */}
-      {lightbox && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center animate-fadeIn"
-          onClick={() => setLightbox(false)}
-        >
-          <div
-            className="relative w-full max-w-6xl h-[80vh] animate-scaleIn"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {lightbox && (
+          <motion.div
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center"
+            onClick={() => setLightbox(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
           >
-            <Image src={images[index]} alt="" fill className="object-contain" />
-
-            {/* CLOSE */}
-            <button
-              onClick={() => setLightbox(false)}
-              className="absolute top-6 right-6 text-4xl text-white"
+            <motion.div
+              className="relative w-full max-w-6xl h-[80vh]"
+              onClick={(e) => e.stopPropagation()}
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.98, y: 10 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
             >
-              ×
-            </button>
+              <Image
+                src={images[index]}
+                alt=""
+                fill
+                className="object-contain"
+              />
 
-            {/* NAV */}
-            <button
-              onClick={() =>
-                setIndex((index - 1 + images.length) % images.length)
-              }
-              className="absolute left-6 top-1/2 text-4xl"
-            >
-              ‹
-            </button>
+              {/* CLOSE */}
+              <button
+                onClick={() => setLightbox(false)}
+                className="absolute top-6 right-6 text-4xl text-white"
+              >
+                ×
+              </button>
 
-            <button
-              onClick={() => setIndex((index + 1) % images.length)}
-              className="absolute right-6 top-1/2 text-4xl"
+              {/* NAV */}
+              <button
+                onClick={() =>
+                  setIndex((index - 1 + images.length) % images.length)
+                }
+                className="absolute left-6 top-1/2 text-4xl"
+              >
+                ‹
+              </button>
+
+              <button
+                onClick={() => setIndex((index + 1) % images.length)}
+                className="absolute right-6 top-1/2 text-4xl"
+              >
+                ›
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ================= BUY MODAL ================= */}
+      <AnimatePresence>
+        {buyOpen && (
+          <motion.div
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center"
+            onClick={() => setBuyOpen(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <motion.div
+              className="relative w-full max-w-xl bg-[#0b0b0b] border border-white/10 rounded-3xl p-10"
+              onClick={(e) => e.stopPropagation()}
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.98, y: 10 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
             >
-              ›
-            </button>
-          </div>
-        </div>
-      )}
+              {/* CLOSE */}
+              <button
+                onClick={() => setBuyOpen(false)}
+                className="absolute top-4 right-5 text-3xl text-white/60 hover:text-white transition"
+              >
+                ×
+              </button>
+
+              <p className="text-[#c9a962] text-xs tracking-[0.35em] uppercase mb-3 text-center">
+                Vei fi contactat de noi cât de curând posibil
+              </p>
+
+              <h2 className="text-2xl font-serif text-center mb-8">
+                Comandă pentru {watch.name}
+              </h2>
+
+              <form
+                action="https://formsubmit.co/dumitruarbuz9@gmail.com"
+                method="POST"
+                className="space-y-6"
+              >
+                <input
+                  type="hidden"
+                  name="_subject"
+                  value={`Comandă nouă – ${watch.name}`}
+                />
+                <input type="hidden" name="_template" value="table" />
+                <input type="hidden" name="_captcha" value="false" />
+
+                <input
+                  type="text"
+                  name="Nume"
+                  required
+                  placeholder="Nume complet"
+                  className="w-full bg-transparent border-b border-white/20 py-3 text-white placeholder:text-white/40 focus:outline-none focus:border-[#c9a962]"
+                />
+
+                <input
+                  type="email"
+                  name="Email"
+                  required
+                  placeholder="Email"
+                  className="w-full bg-transparent border-b border-white/20 py-3 text-white placeholder:text-white/40 focus:outline-none focus:border-[#c9a962]"
+                />
+
+                <input
+                  type="tel"
+                  name="Telefon"
+                  required
+                  placeholder="Telefon"
+                  className="w-full bg-transparent border-b border-white/20 py-3 text-white placeholder:text-white/40 focus:outline-none focus:border-[#c9a962]"
+                />
+
+                <textarea
+                  name="Mesaj"
+                  placeholder={`Sunt interesat de ${watch.name}`}
+                  className="w-full bg-transparent border border-white/20 rounded-xl p-4 text-white placeholder:text-white/40 focus:outline-none focus:border-[#c9a962]"
+                  rows={4}
+                />
+
+                <motion.button
+                  type="submit"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.2 }}
+                  className="w-full mt-6 py-3 rounded-full text-black font-medium tracking-wide"
+                  style={{ backgroundColor: watch.color }}
+                >
+                  Trimite cererea
+                </motion.button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }
